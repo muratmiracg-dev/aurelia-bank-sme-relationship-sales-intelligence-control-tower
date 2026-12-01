@@ -43,10 +43,15 @@ def create_app(root: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/v1/rms/{rm_id}/worklist")
     def rm_worklist(rm_id: str, limit: int = Query(20, ge=1, le=100)) -> list[dict[str, Any]]:
-        frame = _read_csv(project_root, "rm_worklist")
-        match = frame.loc[frame["rm_id"] == rm_id].sort_values("opportunity_score", ascending=False)
-        if match.empty:
+        # A known RM with no capacity-allocated conversation has an empty worklist; only an
+        # RM absent from the governed roster is "not found". (Both used to return 404.)
+        roster = _read_csv(project_root, "rm_performance")
+        if rm_id not in set(roster["rm_id"].astype(str)):
             raise HTTPException(status_code=404, detail="Relationship manager not found")
+        frame = _read_csv(project_root, "rm_worklist")
+        match = frame.loc[frame["rm_id"].astype(str) == rm_id].sort_values(
+            "opportunity_score", ascending=False
+        )
         return [_record(row) for _, row in match.head(limit).iterrows()]
 
     @app.get("/api/v1/products/{product_code}/opportunities")
