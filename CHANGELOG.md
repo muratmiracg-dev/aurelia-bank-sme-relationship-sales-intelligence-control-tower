@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `GET /api/v1/rms/{rm_id}/worklist` returned 404 "Relationship manager not found" for a
+  rostered RM whose conversations were all suppressed, below policy or waitlisted, the same
+  answer as for an unknown ID. It now checks the RM roster (`rm_performance`), returns `[]`
+  for a known RM with no allocated conversations and keeps 404 for unknown IDs.
 - Added a statistical check of the contact-uplift ranking. The validation report only said the
   top deciles were "reviewed"; no number tested whether the T-learner ranks incremental
   response better than random. `uplift_validation.csv` (also in SQLite and the executive

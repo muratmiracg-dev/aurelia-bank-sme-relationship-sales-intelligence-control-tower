@@ -63,6 +63,27 @@ def test_api_read_only_endpoints(tmp_path, small_config, project_root):
     assert client.get("/api/v1/controls").status_code == 200
 
 
+def test_api_rm_worklist_distinguishes_empty_from_unknown(tmp_path, small_config, project_root):
+    import pandas as pd
+
+    root = _prepare_root(tmp_path, small_config, project_root)
+    run_pipeline(root, seed=31)
+    results = root / "artifacts/results"
+    worklist = pd.read_csv(results / "rm_worklist.csv")
+    rm_id = str(worklist["rm_id"].iloc[0])
+    # Simulate a roster RM whose conversations were all suppressed or waitlisted.
+    worklist.loc[worklist["rm_id"].astype(str) != rm_id].to_csv(
+        results / "rm_worklist.csv", index=False
+    )
+    client = TestClient(create_app(root))
+    empty = client.get(f"/api/v1/rms/{rm_id}/worklist")
+    assert empty.status_code == 200
+    assert empty.json() == []
+    unknown = client.get("/api/v1/rms/RM_DOES_NOT_EXIST/worklist")
+    assert unknown.status_code == 404
+    assert unknown.json()["detail"] == "Relationship manager not found"
+
+
 def test_api_missing_outputs_returns_503(tmp_path):
     client = TestClient(create_app(tmp_path))
     assert client.get("/api/v1/portfolio/summary").status_code == 503
