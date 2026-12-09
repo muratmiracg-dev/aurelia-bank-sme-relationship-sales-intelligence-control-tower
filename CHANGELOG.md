@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The executive PDF, deck and workbook still presented the TRY 16.7m expected incremental
+  profit as "material" and the model controls as passed, without the uplift-validation result
+  added later (Qini permutation p = 0.096, not significant at 5%; observed uplift 7.14% vs mean
+  predicted 4.96%). The report builder now states this on the executive-decision and economics
+  pages and in the finance boundary; deck slides 2 and 7 and the workbook's Uplift Deciles
+  heading carry the p-value. `tests/test_deliverable_disclosure.py` reads all three files and
+  fails on the previous versions.
 - `GET /api/v1/rms/{rm_id}/worklist` returned 404 "Relationship manager not found" for a
   rostered RM whose conversations were all suppressed, below policy or waitlisted, the same
   answer as for an unknown ID. It now checks the RM roster (`rm_performance`), returns `[]`
