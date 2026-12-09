@@ -340,8 +340,8 @@ def build_report() -> Path:
     draw_bullets(
         pdf,
         [
-            "Commercial value is material: TRY 16.7m expected incremental first-year profit across the selected queue.",
-            "The transparent model clears discrimination, calibration and lift floors; the challenger remains available for monitoring.",
+            f"Modelled value is TRY {summary['expected_incremental_profit_try'] / 1e6:.1f}m expected incremental first-year profit, but it rests on a weak uplift signal: the ranking's Qini permutation p-value is {summary['uplift_qini_permutation_p_value']:.3f} (not significant at 5%).",
+            "The transparent propensity model clears discrimination, calibration and lift floors; the challenger remains available for monitoring.",
             f"RM capacity is not binding: average utilisation is {rms.capacity_utilisation.mean():.1%}, maximum utilisation is {rms.capacity_utilisation.max():.1%}, and the waitlist is {'zero' if summary['capacity_waitlist'] == 0 else format(summary['capacity_waitlist'], ',')}.",
             "The sole breach is KYC freshness. It changes execution and requires an accountable remediation path.",
         ],
@@ -537,7 +537,7 @@ def build_report() -> Path:
         pdf,
         [
             f"Mean selected activation probability is {summary['weighted_activation_probability']:.1%}; mean estimated contact uplift is {queue.predicted_contact_uplift.mean():.1%}.",
-            f"Top-decile predicted uplift is {uplift.iloc[0].mean_predicted_uplift:.1%}; lower-ranked deciles create an explicit holdout challenge.",
+            f"Top-decile predicted uplift is {uplift.iloc[0].mean_predicted_uplift:.1%}, but on the randomized hold-out the ranking beats random contact only weakly (Qini area {summary['uplift_qini_area']:.4f}, permutation p = {summary['uplift_qini_permutation_p_value']:.3f}); observed uplift {summary['uplift_observed_average_effect']:.2%} vs mean predicted {summary['uplift_mean_predicted_effect']:.2%}.",
             "Each activated product bridge deducts FTP-style funding, PD×LGD×EAD expected loss, capital charge and servicing cost.",
             f"The selected queue retains TRY {queue.risk_adjusted_profit_if_activated_try.sum() / 1e6:.1f}m if activated and TRY {summary['expected_incremental_profit_try'] / 1e6:.1f}m after probability and incrementality weighting.",
         ],
@@ -550,7 +550,7 @@ def build_report() -> Path:
     pdf.roundRect(42, 63, 511, 58, 4, fill=1, stroke=0)
     draw_wrapped(
         pdf,
-        "Finance boundary | Expected incremental profit is a prioritisation metric—not booked P&L. Realised contribution must be reconciled against governed assumptions.",
+        "Finance boundary | Expected incremental profit is a prioritisation metric—not booked P&L. The uplift ranking is not statistically proven; test it in the controlled pilot before using it to size value.",
         56,
         99,
         483,
